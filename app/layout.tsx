@@ -1,6 +1,7 @@
 import { GoogleAnalytics } from '@next/third-parties/google';
 import { Noto_Sans_JP } from 'next/font/google';
 
+import { SITE_NAME } from '@/const';
 import { SITE_URL } from '@/lib/siteUrl';
 
 import { Header } from './components/Header';
@@ -22,8 +23,8 @@ export const metadata: Metadata = {
   // 各ページの canonical などの相対 URL を絶対 URL にする基準
   metadataBase: new URL(SITE_URL),
   title: {
-    default: 'omochanocha.dev',
-    template: '%s | omochanocha.dev',
+    default: SITE_NAME,
+    template: `%s | ${SITE_NAME}`,
   },
   description:
     'omochanocha の技術ブログ。React・Next.js・TypeScript を中心に、フロントエンド開発で学んだことや技術書の感想を書いています。',
