@@ -1,3 +1,5 @@
+import { cache } from 'react';
+
 import { createClient } from 'microcms-ts-sdk';
 
 import type { Blog, Category } from '../types/blog';
@@ -31,12 +33,14 @@ export const getList = async (queries?: MicroCMSGetListQueries<Endpoints>) => {
   return listData;
 };
 
-// eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-export const getDetail = async (contentId: string, queries?: MicroCMSGetListQueries<Endpoints>) => {
-  const detailDate = await client.getListDetail({
-    endpoint: 'blogs',
-    contentId,
-    ...(queries && { queries }),
-  });
-  return detailDate;
-};
+// generateMetadata とページ本体から同じ記事を取得するため、1回のリクエスト内で結果を使い回す
+export const getDetail = cache(
+  async (contentId: string, queries?: MicroCMSGetListQueries<Endpoints>) => {
+    const detailDate = await client.getListDetail({
+      endpoint: 'blogs',
+      contentId,
+      ...(queries && { queries }),
+    });
+    return detailDate;
+  },
+);
