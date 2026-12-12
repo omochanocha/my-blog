@@ -1,5 +1,5 @@
-import { client } from '@/libs/microcms-ts';
-import { SITE_URL } from '@/libs/siteUrl';
+import { client } from '@/lib/microcms-ts';
+import { SITE_URL } from '@/lib/siteUrl';
 
 import type { MetadataRoute } from 'next';
 

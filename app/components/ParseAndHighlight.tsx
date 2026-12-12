@@ -3,7 +3,7 @@ import parse, { domToReact, type Element, type Text } from 'html-react-parser';
 import Image from 'next/image';
 import Link from 'next/link';
 
-import { isElement, isText } from '@/libs/typeGuard';
+import { isElement, isText } from '@/lib/typeGuard';
 
 import HighlightCode from './HighlightCode';
 
@@ -16,8 +16,8 @@ export const ParseAndHighlight = (rawHtml: string): string | JSX.Element | JSX.E
       // aタグの処理
       if (domNode.name === 'a') {
         if (domNode.attribs['href'] == null) return;
-        // httpが含まれる場合は触らない
-        if (domNode.attribs['href']?.includes('http')) {
+        // 外部リンク(http/https)は触らない
+        if (domNode.attribs['href'].startsWith('http')) {
           return;
         }
         // それ以外はLinkタグに置き換える。

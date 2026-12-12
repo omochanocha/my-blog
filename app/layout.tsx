@@ -2,7 +2,7 @@ import { GoogleAnalytics } from '@next/third-parties/google';
 import { Noto_Sans_JP } from 'next/font/google';
 
 import { Header } from './components/Header';
-import { ThemeProvider } from './components/Theme-provider';
+import { ThemeProvider } from './components/ThemeProvider';
 
 import type { Metadata } from 'next';
 

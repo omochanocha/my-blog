@@ -1,4 +1,4 @@
-import { getList } from '@/libs/microcms-ts';
+import { getList } from '@/lib/microcms-ts';
 
 import { ArticleList } from '../components/ArticleList';
 

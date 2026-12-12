@@ -1,18 +1,21 @@
+import { getList } from '@/lib/microcms-ts';
+
 import { PER_PAGE } from '../const';
 import { ArticleList } from './components/ArticleList';
-import { getList } from '../libs/microcms-ts';
 import { PaginationWrapper } from './components/PaginationWrapper';
 
 type Props = {
   // searchParams: ReadonlyURLSearchParams;
+  // クエリ文字列は文字列で届き、?page=1&page=2 のように重ねると配列になる
   searchParams: {
-    page?: number;
+    page?: string | string[];
   };
 };
 
 const Home: React.FC<Props> = async ({ searchParams }) => {
-  const { page } = searchParams;
-  const currentPageNum = page != null ? Number(page) : 1;
+  const pageNum = Number(searchParams.page);
+  // 未指定や ?page=abc、?page=0 のような不正値は1ページ目にする
+  const currentPageNum = Number.isInteger(pageNum) && pageNum >= 1 ? pageNum : 1;
 
   const { contents, totalCount } = await getList({
     offset: (currentPageNum - 1) * PER_PAGE,

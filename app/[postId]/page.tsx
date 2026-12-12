@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 
-// import { getDetail, getList } from '../../libs/microcms';
-import { getDetail, getList } from '../../libs/microcms-ts';
+import { getDetail, getList } from '@/lib/microcms-ts';
+
 import { ArticleDetail } from '../components/ArticleDetail';
 
 // キャッシュを利用しない(SSR)、> 1でstatic renderingになる
@@ -25,13 +25,7 @@ export const generateStaticParams = async (): Promise<
   // 今回は違う
   const { contents } = await getList();
 
-  const paths = contents.map((post) => {
-    return {
-      postId: post.id,
-    };
-  });
-
-  return [...paths];
+  return contents.map(({ id }) => ({ postId: id }));
 };
 
 type Props = {
