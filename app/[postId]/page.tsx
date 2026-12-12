@@ -1,8 +1,11 @@
 import { notFound } from 'next/navigation';
 
-// import { getDetail, getList } from '../../libs/microcms';
-import { getDetail, getList } from '../../libs/microcms-ts';
+import { client, getDetail } from '@/lib/microcms-ts';
+import { toLeadingText } from '@/lib/text';
+
 import { ArticleDetail } from '../components/ArticleDetail';
+
+import type { Metadata } from 'next';
 
 // キャッシュを利用しない(SSR)、> 1でstatic renderingになる
 // export const revalidate = 0;
@@ -23,19 +26,25 @@ export const generateStaticParams = async (): Promise<
 > => {
   // generateStaticParams関数内でfetchリクエストによりコンテンツを取得した場合はそのリクエストは自動的にメモ化される
   // 今回は違う
-  const { contents } = await getList();
+  const blogs = await client.getAllContents({ endpoint: 'blogs', queries: { fields: ['id'] } });
 
-  const paths = contents.map((post) => {
-    return {
-      postId: post.id,
-    };
-  });
-
-  return [...paths];
+  return blogs.map(({ id }) => ({ postId: id }));
 };
 
 type Props = {
   params: { postId: string };
+};
+
+export const generateMetadata = async ({ params: { postId } }: Props): Promise<Metadata> => {
+  const post = await getDetail(postId);
+  const description = toLeadingText(post.content, 120);
+
+  return {
+    title: post.title,
+    description,
+    alternates: { canonical: `/${postId}` },
+    openGraph: { type: 'article', title: post.title, description, url: `/${postId}` },
+  };
 };
 
 /**

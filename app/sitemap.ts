@@ -1,7 +1,10 @@
-import { client } from '@/libs/microcms-ts';
-import { SITE_URL } from '@/libs/siteUrl';
+import { client } from '@/lib/microcms-ts';
+import { SITE_URL } from '@/lib/siteUrl';
 
 import type { MetadataRoute } from 'next';
+
+// デプロイ後に公開した記事も載るよう、1時間ごとに再生成する
+export const revalidate = 3600;
 
 const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
   const [blogs, categories] = await Promise.all([

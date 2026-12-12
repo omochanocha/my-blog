@@ -1,6 +1,6 @@
 import parse from 'html-react-parser';
 
-import { isElement, isText } from '@/libs/typeGuard';
+import { isElement, isText } from '@/lib/typeGuard';
 
 type HeadingList = {
   id: string;

@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 
-import { getList, getListCategories } from '../../../libs/microcms-ts';
+import { client } from '@/lib/microcms-ts';
+
 import { ArticleList } from '../../components/ArticleList';
 
 // キャッシュを利用しない(SSR)、> 1でstatic renderingになる
@@ -22,15 +23,12 @@ export const generateStaticParams = async (): Promise<
 > => {
   // generateStaticParams関数内でfetchリクエストによりコンテンツを取得した場合はそのリクエストは自動的にメモ化される
   // 今回は違う
-  const { contents } = await getListCategories();
-
-  const paths = contents.map((category) => {
-    return {
-      categoryId: category.id,
-    };
+  const categories = await client.getAllContents({
+    endpoint: 'categories',
+    queries: { fields: ['id'] },
   });
 
-  return [...paths];
+  return categories.map(({ id }) => ({ categoryId: id }));
 };
 
 type Props = {
@@ -47,37 +45,19 @@ const Page: React.FC<Props> = async ({
   params: { categoryId },
 }) => {
   // const { categoryId } = params;
-  const { contents } = await getList({
-    filters: `categories[contains]${categoryId}`,
-    orders: '-publishedAt',
+  const contents = await client.getAllContents({
+    endpoint: 'blogs',
+    queries: { filters: `categories[contains]${categoryId}`, orders: '-publishedAt' },
   });
 
-  if (contents == null || contents.length === 0) {
+  if (contents.length === 0) {
     notFound();
   }
 
-  const flatContents = contents.flatMap((content) =>
-    content.categories?.flatMap((category) => category),
-  );
-
-  const categoryName = flatContents.find((flatContent) => flatContent?.id === categoryId)?.name;
-
-  // TODO ここ理解できてない
-  // const matchedContent = contents.find((content) =>
-  //   content.categories?.some((cat) => cat.id === categoryId),
-  // );
-
-  // matchedContent が見つかった場合、その categories から id が一致するものをさらに探す
-  // const matchedCategoryName = matchedContent
-  //   ? matchedContent.categories?.find((cat) => cat.id === categoryId)?.name
-  //   : '';
-
-  /*
-    contents:[
-      {categories: [ {id: 1, name: "a"}, {id: 2, name: "b"} ]},
-      {categories: [ {id: 1, name: "a"}, {id: 2, name: "b"} ]}
-    ]
-  */
+  // filters で絞り込んだので、どの記事も{categoryId}を持っている。先頭の記事から名前を取れば足りる
+  const categoryName = contents[0]?.categories?.find(
+    (category) => category.id === categoryId,
+  )?.name;
 
   return (
     <div className="flex flex-col justify-center">

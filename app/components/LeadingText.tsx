@@ -1,18 +1,5 @@
-const MAX_LENGTH = 200;
+import { toLeadingText } from '@/lib/text';
 
 export const LeadingText: React.FC<{ content: string }> = ({ content }) => {
-  const withoutPreCode = content.replace(/<(?:pre|code)[^>]*>[\s\S]*?<\/(?:pre|code)>/gi, '');
-  // const textOnly = withoutPreCode.replace(/<[^>]+>/g, '');
-  const textOnly = withoutPreCode
-    .replace(/<[^>]+>/g, '')
-    .replace(/&quot;/g, '"')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&amp;/g, '&');
-
-  const trimmedText = textOnly.trim();
-  const leadingText =
-    trimmedText.length > MAX_LENGTH ? trimmedText.slice(0, MAX_LENGTH) + '…' : trimmedText;
-  return <p className="line-clamp-3">{leadingText}</p>;
+  return <p className="line-clamp-3">{toLeadingText(content, 200)}</p>;
 };
