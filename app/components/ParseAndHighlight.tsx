@@ -31,9 +31,11 @@ export const ParseAndHighlight = (rawHtml: string): string | JSX.Element | JSX.E
       // 画像の処理
       if (domNode.name === 'img') {
         const atr = domNode.attribs;
+        // next/image は width/height 必須なので、無ければ元の img のまま出す
+        if (atr['src'] == null || atr['width'] == null || atr['height'] == null) return;
         return (
           <Image
-            src={atr['src']!}
+            src={atr['src']}
             alt={atr['alt'] ?? ''}
             width={Number(atr['width'])}
             height={Number(atr['height'])}

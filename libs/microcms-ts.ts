@@ -24,15 +24,25 @@ export const client = createClient<Endpoints>({
   apiKey: process.env['MICROCMS_API_KEY'],
 });
 
+// microCMS は limit 省略時に10件しか返さないため、既定値を上限の100にする
+// shortcut: 101件目以降は取れない。記事が100件を超えたら offset で全件取得するループに変える
+const LIST_LIMIT = 100;
+
 // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
 export const getList = async (queries?: MicroCMSGetListQueries<Endpoints>) => {
-  const listData = await client.getList({ endpoint: 'blogs', ...(queries && { queries }) });
+  const listData = await client.getList({
+    endpoint: 'blogs',
+    queries: { limit: LIST_LIMIT, ...queries },
+  });
   return listData;
 };
 
 // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
 export const getListCategories = async (queries?: MicroCMSGetListQueries<Endpoints>) => {
-  const listData = await client.getList({ endpoint: 'categories', ...(queries && { queries }) });
+  const listData = await client.getList({
+    endpoint: 'categories',
+    queries: { limit: LIST_LIMIT, ...queries },
+  });
   return listData;
 };
 
