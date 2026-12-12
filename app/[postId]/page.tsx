@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 
-import { getDetail, getList } from '@/lib/microcms-ts';
+import { client, getDetail } from '@/lib/microcms-ts';
 
 import { ArticleDetail } from '../components/ArticleDetail';
 
@@ -23,9 +23,9 @@ export const generateStaticParams = async (): Promise<
 > => {
   // generateStaticParams関数内でfetchリクエストによりコンテンツを取得した場合はそのリクエストは自動的にメモ化される
   // 今回は違う
-  const { contents } = await getList();
+  const blogs = await client.getAllContents({ endpoint: 'blogs', queries: { fields: ['id'] } });
 
-  return contents.map(({ id }) => ({ postId: id }));
+  return blogs.map(({ id }) => ({ postId: id }));
 };
 
 type Props = {

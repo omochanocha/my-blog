@@ -1,10 +1,11 @@
-import { getList } from '@/lib/microcms-ts';
+import { client } from '@/lib/microcms-ts';
 
 import { ArticleList } from '../components/ArticleList';
 
 const Page: React.FC = async () => {
-  const { contents } = await getList({
-    orders: '-publishedAt',
+  const contents = await client.getAllContents({
+    endpoint: 'blogs',
+    queries: { orders: '-publishedAt' },
   });
   return (
     <>

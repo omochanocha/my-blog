@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 
-import { getList, getListCategories } from '@/lib/microcms-ts';
+import { client } from '@/lib/microcms-ts';
 
 import { ArticleList } from '../../components/ArticleList';
 
@@ -23,9 +23,12 @@ export const generateStaticParams = async (): Promise<
 > => {
   // generateStaticParams関数内でfetchリクエストによりコンテンツを取得した場合はそのリクエストは自動的にメモ化される
   // 今回は違う
-  const { contents } = await getListCategories();
+  const categories = await client.getAllContents({
+    endpoint: 'categories',
+    queries: { fields: ['id'] },
+  });
 
-  return contents.map(({ id }) => ({ categoryId: id }));
+  return categories.map(({ id }) => ({ categoryId: id }));
 };
 
 type Props = {
@@ -42,12 +45,12 @@ const Page: React.FC<Props> = async ({
   params: { categoryId },
 }) => {
   // const { categoryId } = params;
-  const { contents } = await getList({
-    filters: `categories[contains]${categoryId}`,
-    orders: '-publishedAt',
+  const contents = await client.getAllContents({
+    endpoint: 'blogs',
+    queries: { filters: `categories[contains]${categoryId}`, orders: '-publishedAt' },
   });
 
-  if (contents == null || contents.length === 0) {
+  if (contents.length === 0) {
     notFound();
   }
 
