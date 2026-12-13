@@ -60,7 +60,8 @@ export const ParseAndHighlight = (rawHtml: string): string | JSX.Element | JSX.E
         if (!isElement(codeElement)) return;
         if (!isText(codeElement.firstChild)) return;
 
-        const code = codeElement.firstChild.data;
+        // marked はコードの末尾に改行を足すので1つ外す
+        const code = codeElement.firstChild.data.replace(/\n$/, '');
 
         const language =
           codeElement.attribs['class'] != null

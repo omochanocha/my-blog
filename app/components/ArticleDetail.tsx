@@ -16,7 +16,7 @@ export const ArticleDetail: React.FC<Props> = ({ post }) => {
     <article className="mx-auto w-full max-w-5xl">
       <h1 className="text-2xl font-bold md:text-3xl">{post.title}</h1>
       <div className="mt-8 flex gap-x-3 text-gray-500">
-        <p>{formatDate(post.publishedAt ?? post.createdAt)}</p>
+        <p>{formatDate(post.publishedAt)}</p>
         <p>更新：{formatDate(post.updatedAt)}</p>
       </div>
       {post.categories != null && post.categories.length > 0 && (

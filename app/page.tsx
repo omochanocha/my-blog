@@ -1,4 +1,4 @@
-import { getList } from '@/lib/microcms-ts';
+import { getAllPosts } from '@/lib/posts';
 
 import { PER_PAGE } from '../const';
 import { ArticleList } from './components/ArticleList';
@@ -12,18 +12,14 @@ type Props = {
   };
 };
 
-const Home: React.FC<Props> = async ({ searchParams }) => {
+const Home: React.FC<Props> = ({ searchParams }) => {
   const pageNum = Number(searchParams.page);
   // 未指定や ?page=abc、?page=0 のような不正値は1ページ目にする
   const currentPageNum = Number.isInteger(pageNum) && pageNum >= 1 ? pageNum : 1;
 
-  const { contents, totalCount } = await getList({
-    offset: (currentPageNum - 1) * PER_PAGE,
-    limit: PER_PAGE,
-    orders: '-publishedAt',
-  });
-
-  // const { contents: contents_categories } = await getListCategories();
+  const posts = getAllPosts();
+  const contents = posts.slice((currentPageNum - 1) * PER_PAGE, currentPageNum * PER_PAGE);
+  const totalCount = posts.length;
 
   return (
     <div className="flex flex-col justify-center">
