@@ -37,3 +37,5 @@ next-env.d.ts
 
 # settings.json
 /.vscode/*
+# microCMS からの書き出し用の API キー
+.env.export
