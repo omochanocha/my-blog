@@ -4,10 +4,6 @@ const nextConfig = {
     remotePatterns: [
       {
         protocol: 'https',
-        hostname: 'images.microcms-assets.io',
-      },
-      {
-        protocol: 'https',
         hostname: 'placehold.jp',
       },
     ],

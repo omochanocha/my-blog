@@ -1,11 +1,11 @@
 import { notFound } from 'next/navigation';
 
-import { client } from '@/lib/microcms-ts';
+import { getAllCategories, getPostsByCategory } from '@/lib/posts';
 
 import { ArticleList } from '../../components/ArticleList';
 
-// キャッシュを利用しない(SSR)、> 1でstatic renderingになる
-// export const revalidate = 0;
+// 記事の無いカテゴリは 404 にする
+export const dynamicParams = false;
 
 /**
  * この関数で動的ルーティング時のパスとなる文字列を生成している
@@ -16,19 +16,10 @@ import { ArticleList } from '../../components/ArticleList';
  *  {categoryId: "abc3"}
  * ]
  */
-export const generateStaticParams = async (): Promise<
-  {
-    categoryId: string;
-  }[]
-> => {
-  // generateStaticParams関数内でfetchリクエストによりコンテンツを取得した場合はそのリクエストは自動的にメモ化される
-  // 今回は違う
-  const categories = await client.getAllContents({
-    endpoint: 'categories',
-    queries: { fields: ['id'] },
-  });
-
-  return categories.map(({ id }) => ({ categoryId: id }));
+export const generateStaticParams = (): {
+  categoryId: string;
+}[] => {
+  return getAllCategories().map(({ id }) => ({ categoryId: id }));
 };
 
 type Props = {
@@ -40,24 +31,19 @@ type Props = {
  * @param paramsにはgenerateStaticParams関数が返すpaths配列の中のこのページのpostIdが入る
  * @returns JSX
  */
-const Page: React.FC<Props> = async ({
+const Page: React.FC<Props> = ({
   // ここをparamsだけにするとcategoryIdは44行目のように取得することになる
   params: { categoryId },
 }) => {
   // const { categoryId } = params;
-  const contents = await client.getAllContents({
-    endpoint: 'blogs',
-    queries: { filters: `categories[contains]${categoryId}`, orders: '-publishedAt' },
-  });
+  const contents = getPostsByCategory(categoryId);
 
   if (contents.length === 0) {
     notFound();
   }
 
-  // filters で絞り込んだので、どの記事も{categoryId}を持っている。先頭の記事から名前を取れば足りる
-  const categoryName = contents[0]?.categories?.find(
-    (category) => category.id === categoryId,
-  )?.name;
+  // 絞り込んだので、どの記事も{categoryId}を持っている。先頭の記事から名前を取れば足りる
+  const categoryName = contents[0]?.categories.find((category) => category.id === categoryId)?.name;
 
   return (
     <div className="flex flex-col justify-center">

@@ -1,14 +1,14 @@
 import { notFound } from 'next/navigation';
 
-import { client, getDetail } from '@/lib/microcms-ts';
+import { getAllPosts, getPost } from '@/lib/posts';
 import { toLeadingText } from '@/lib/text';
 
 import { ArticleDetail } from '../components/ArticleDetail';
 
 import type { Metadata } from 'next';
 
-// キャッシュを利用しない(SSR)、> 1でstatic renderingになる
-// export const revalidate = 0;
+// generateStaticParams に無い slug は 404 にする
+export const dynamicParams = false;
 
 /**
  * この関数で動的ルーティング時のパスとなる文字列を生成している
@@ -19,24 +19,19 @@ import type { Metadata } from 'next';
  *  {postId: "abc3"}
  * ]
  */
-export const generateStaticParams = async (): Promise<
-  {
-    postId: string;
-  }[]
-> => {
-  // generateStaticParams関数内でfetchリクエストによりコンテンツを取得した場合はそのリクエストは自動的にメモ化される
-  // 今回は違う
-  const blogs = await client.getAllContents({ endpoint: 'blogs', queries: { fields: ['id'] } });
-
-  return blogs.map(({ id }) => ({ postId: id }));
+export const generateStaticParams = (): {
+  postId: string;
+}[] => {
+  return getAllPosts().map(({ id }) => ({ postId: id }));
 };
 
 type Props = {
   params: { postId: string };
 };
 
-export const generateMetadata = async ({ params: { postId } }: Props): Promise<Metadata> => {
-  const post = await getDetail(postId);
+export const generateMetadata = ({ params: { postId } }: Props): Metadata => {
+  const post = getPost(postId);
+  if (post == null) notFound();
   const description = toLeadingText(post.content, 120);
 
   return {
@@ -52,12 +47,12 @@ export const generateMetadata = async ({ params: { postId } }: Props): Promise<M
  * @param paramsにはgenerateStaticParams関数が返すpaths配列の中のこのページのpostIdが入る
  * @returns JSX
  */
-const Page: React.FC<Props> = async ({
+const Page: React.FC<Props> = ({
   // ここをparamsだけにするとpostIdは44行目のように取得することになる
   params: { postId },
 }) => {
   // const { postId } = params;
-  const post = await getDetail(postId);
+  const post = getPost(postId);
 
   if (post == null) {
     notFound();

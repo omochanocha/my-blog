@@ -23,9 +23,7 @@ export const ArticleList: React.FC<{ contents: Blog[] }> = ({ contents }) => {
               )}
               <LeadingText content={post.content} />
               <div className="flex gap-x-2">
-                <p className="text-xs text-gray-500">
-                  公開日 : {formatDate(post.publishedAt ?? post.createdAt)}
-                </p>
+                <p className="text-xs text-gray-500">公開日 : {formatDate(post.publishedAt)}</p>
                 <p className="text-xs text-gray-500">更新日 : {formatDate(post.updatedAt)}</p>
               </div>
             </li>
