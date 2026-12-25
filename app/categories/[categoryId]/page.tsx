@@ -23,7 +23,7 @@ export const generateStaticParams = (): {
 };
 
 type Props = {
-  params: { categoryId: string };
+  params: Promise<{ categoryId: string }>;
 };
 
 /**
@@ -31,11 +31,8 @@ type Props = {
  * @param paramsにはgenerateStaticParams関数が返すpaths配列の中のこのページのpostIdが入る
  * @returns JSX
  */
-const Page: React.FC<Props> = ({
-  // ここをparamsだけにするとcategoryIdは44行目のように取得することになる
-  params: { categoryId },
-}) => {
-  // const { categoryId } = params;
+const Page: React.FC<Props> = async ({ params }) => {
+  const { categoryId } = await params;
   const contents = getPostsByCategory(categoryId);
 
   if (contents.length === 0) {

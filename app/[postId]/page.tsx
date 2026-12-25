@@ -26,10 +26,11 @@ export const generateStaticParams = (): {
 };
 
 type Props = {
-  params: { postId: string };
+  params: Promise<{ postId: string }>;
 };
 
-export const generateMetadata = ({ params: { postId } }: Props): Metadata => {
+export const generateMetadata = async ({ params }: Props): Promise<Metadata> => {
+  const { postId } = await params;
   const post = getPost(postId);
   if (post == null) notFound();
   const description = toLeadingText(post.content, 120);
@@ -47,11 +48,8 @@ export const generateMetadata = ({ params: { postId } }: Props): Metadata => {
  * @param paramsにはgenerateStaticParams関数が返すpaths配列の中のこのページのpostIdが入る
  * @returns JSX
  */
-const Page: React.FC<Props> = ({
-  // ここをparamsだけにするとpostIdは44行目のように取得することになる
-  params: { postId },
-}) => {
-  // const { postId } = params;
+const Page: React.FC<Props> = async ({ params }) => {
+  const { postId } = await params;
   const post = getPost(postId);
 
   if (post == null) {

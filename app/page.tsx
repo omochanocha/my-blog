@@ -7,13 +7,14 @@ import { PaginationWrapper } from './components/PaginationWrapper';
 type Props = {
   // searchParams: ReadonlyURLSearchParams;
   // クエリ文字列は文字列で届き、?page=1&page=2 のように重ねると配列になる
-  searchParams: {
+  searchParams: Promise<{
     page?: string | string[];
-  };
+  }>;
 };
 
-const Home: React.FC<Props> = ({ searchParams }) => {
-  const pageNum = Number(searchParams.page);
+const Home: React.FC<Props> = async ({ searchParams }) => {
+  const { page } = await searchParams;
+  const pageNum = Number(page);
   // 未指定や ?page=abc、?page=0 のような不正値は1ページ目にする
   const currentPageNum = Number.isInteger(pageNum) && pageNum >= 1 ? pageNum : 1;
 
