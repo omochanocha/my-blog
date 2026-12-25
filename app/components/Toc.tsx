@@ -7,7 +7,7 @@ type HeadingList = {
   text: string;
 }[];
 
-export function Toc({ rawHtml }: { rawHtml: string }): JSX.Element {
+export function Toc({ rawHtml }: { rawHtml: string }): React.JSX.Element {
   const headingList = getHeadingList(rawHtml);
 
   if (headingList.length === 0) return <></>;

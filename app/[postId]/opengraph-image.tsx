@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { setTimeout } from 'node:timers/promises';
 
 import { notFound } from 'next/navigation';
 import { ImageResponse } from 'next/og';
@@ -22,19 +23,31 @@ const BACKGROUND = `data:image/png;base64,${readFileSync(
   'base64',
 )}`;
 
+/** 1回の通信失敗でビルド全体が落ちるので、3回まで試す */
+const fetchFont = async (url: string, attemptsLeft = 3): Promise<Response> => {
+  try {
+    // Next 15 の fetch は既定でキャッシュしないので、次のビルドでも使い回せるように指定する
+    const response = await fetch(url, { cache: 'force-cache' });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return response;
+  } catch (error) {
+    if (attemptsLeft <= 1) {
+      throw new Error('OGP 画像のフォントを取得できません', { cause: error });
+    }
+    await setTimeout(1000);
+    return fetchFont(url, attemptsLeft - 1);
+  }
+};
+
 /** 日本語フォントは全体だと数 MB あるので、画像に使う文字だけのサブセットを取得する */
 const loadFont = async (text: string): Promise<ArrayBuffer> => {
-  const cssResponse = await fetch(
+  const cssResponse = await fetchFont(
     `https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@700&text=${encodeURIComponent(text)}`,
   );
   const url = /src: url\((.+?)\) format\('truetype'\)/.exec(await cssResponse.text())?.[1];
-  if (url == null) throw new Error(`OGP 画像のフォントを取得できません: ${cssResponse.status}`);
+  if (url == null) throw new Error('OGP 画像のフォントの URL が CSS にありません');
 
-  const fontResponse = await fetch(url);
-  if (!fontResponse.ok) {
-    throw new Error(`OGP 画像のフォントを取得できません: ${fontResponse.status}`);
-  }
-  return fontResponse.arrayBuffer();
+  return (await fetchFont(url)).arrayBuffer();
 };
 
 type Props = { params: { postId: string } };

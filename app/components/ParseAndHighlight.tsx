@@ -7,7 +7,9 @@ import { isElement, isText } from '@/lib/typeGuard';
 
 import HighlightCode from './HighlightCode';
 
-export const ParseAndHighlight = (rawHtml: string): string | JSX.Element | JSX.Element[] => {
+export const ParseAndHighlight = (
+  rawHtml: string,
+): string | React.JSX.Element | React.JSX.Element[] => {
   return parse(rawHtml, {
     replace: (domNode) => {
       // コードブロックじゃない場合はそのまま
