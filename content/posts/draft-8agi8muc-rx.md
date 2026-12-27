@@ -2,7 +2,7 @@
 title: "useSyncExternalStoreの使い方"
 draft: true
 updatedAt: 2026-05-17T18:40:12.859Z
-categories: []
+categories: [react]
 ---
 
 ## はじめに

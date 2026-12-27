@@ -2,7 +2,7 @@
 title: "開発環境紹介する2026"
 publishedAt: 2026-05-08T10:50:36.291Z
 updatedAt: 2026-05-14T18:25:03.500Z
-categories: []
+categories: [misc]
 ---
 
 ## OS
