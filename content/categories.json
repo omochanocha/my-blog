@@ -6,5 +6,9 @@
   "javascript": "JavaScript",
   "nextjs": "Next.js",
   "typescript": "TypeScript",
-  "react": "React"
+  "react": "React",
+  "backend": "バックエンド",
+  "performance": "パフォーマンス",
+  "db": "DB",
+  "misc": "雑記"
 }
